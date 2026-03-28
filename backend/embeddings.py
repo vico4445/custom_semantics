@@ -6,7 +6,6 @@ Toutes les opérations de similarité sont de simples produits scalaires numpy.
 """
 
 import json
-import unicodedata
 from pathlib import Path
 from typing import Optional
 
@@ -21,11 +20,8 @@ INDEX_TO_WORD: Optional[list] = None  # index -> word
 
 
 def normalize_word(word: str) -> str:
-    """Lowercase, trim, strip accents (NFD → remove combining chars)."""
-    word = word.strip().lower()
-    word = unicodedata.normalize("NFD", word)
-    word = "".join(c for c in word if unicodedata.category(c) != "Mn")
-    return word
+    """Lowercase and trim."""
+    return word.strip().lower()
 
 
 def load():
@@ -75,9 +71,13 @@ def compute_top1000(target_word: str) -> dict:
     top_indices = top_indices[np.argsort(similarities[top_indices])[::-1]]
 
     lookup = {}
-    for rank, idx in enumerate(top_indices):
-        word = INDEX_TO_WORD[idx]
+    rank = 0
+    for idx in top_indices:
+        word = INDEX_TO_WORD.get(int(idx))
+        if word is None:
+            continue  # indice sans entrée vocab (collision de normalisation)
         lookup[word] = rank
+        rank += 1
 
     return lookup
 
@@ -99,9 +99,9 @@ def score_guess(word: str, target_vec: np.ndarray, top1000_lookup: dict) -> dict
         if rank == 0:
             return {
                 "score": 100.0,
-                "rank": 0,
+                "rank": 1,
                 "tier": "exact",
-                "display": "100",
+                "display": "1",
             }
         return {
             "score": score_pct,

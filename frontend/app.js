@@ -3,13 +3,16 @@ const STORAGE_KEY = 'semantique_guesses';
 const guesses = new Map(); // word -> {word, score, rank, tier, display}
 
 /* ── DOM refs ───────────────────────────────────────────────── */
-const form        = document.getElementById('guess-form');
-const input       = document.getElementById('word-input');
-const submitBtn   = document.getElementById('submit-btn');
-const feedback    = document.getElementById('feedback');
-const historyEl   = document.getElementById('history');
-const historyBody = document.getElementById('history-body');
-const noTarget    = document.getElementById('no-target-notice');
+const form          = document.getElementById('guess-form');
+const input         = document.getElementById('word-input');
+const submitBtn     = document.getElementById('submit-btn');
+const feedback      = document.getElementById('feedback');
+const historyEl     = document.getElementById('history');
+const historyHeader = document.getElementById('history-header');
+const historyBody   = document.getElementById('history-body');
+const guessCount    = document.getElementById('guess-count');
+const clearBtn      = document.getElementById('clear-btn');
+const noTarget      = document.getElementById('no-target-notice');
 
 /* ── Init ───────────────────────────────────────────────────── */
 async function init() {
@@ -88,6 +91,7 @@ async function submitGuess(word) {
 /* ── Render ─────────────────────────────────────────────────── */
 function renderHistory() {
   if (guesses.size === 0) {
+    historyHeader.style.display = 'none';
     historyEl.style.display = 'none';
     return;
   }
@@ -119,6 +123,8 @@ function renderHistory() {
     historyBody.appendChild(row);
   });
 
+  guessCount.textContent = `${guesses.size} essai${guesses.size > 1 ? 's' : ''}`;
+  historyHeader.style.display = 'flex';
   historyEl.style.display = 'table';
 }
 
@@ -177,6 +183,14 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   const word = input.value.trim().toLowerCase();
   if (word) submitGuess(word);
+});
+
+clearBtn.addEventListener('click', () => {
+  guesses.clear();
+  localStorage.removeItem(STORAGE_KEY);
+  clearFeedback();
+  renderHistory();
+  input.focus();
 });
 
 /* ── Bootstrap ──────────────────────────────────────────────── */

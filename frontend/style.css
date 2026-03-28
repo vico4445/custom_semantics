@@ -112,6 +112,35 @@ main {
 #feedback.info    { background: rgba(124,106,247,0.12); color: var(--accent); }
 #feedback:empty   { background: transparent; }
 
+/* ── History header ───────────────────────────────────────── */
+#history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+#guess-count {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+#clear-btn {
+  padding: 0.3rem 0.8rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+#clear-btn:hover {
+  border-color: var(--c-error);
+  color: var(--c-error);
+}
+
 /* ── History table ────────────────────────────────────────── */
 #history {
   width: 100%;

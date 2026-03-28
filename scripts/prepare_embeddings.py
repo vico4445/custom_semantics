@@ -14,7 +14,6 @@ Temps estimé : 10-20 min. RAM requise : ~5 GB.
 
 import json
 import sys
-import unicodedata
 import urllib.request
 from pathlib import Path
 
@@ -22,11 +21,8 @@ import numpy as np
 
 
 def normalize_word(word: str) -> str:
-    """Lowercase, trim, strip accents — doit être identique à backend/embeddings.py."""
-    word = word.strip().lower()
-    word = unicodedata.normalize("NFD", word)
-    word = "".join(c for c in word if unicodedata.category(c) != "Mn")
-    return word
+    """Lowercase and trim — doit être identique à backend/embeddings.py."""
+    return word.strip().lower()
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 VEC_FILE = DATA_DIR / "cc.fr.300.vec"
