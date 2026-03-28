@@ -1,0 +1,274 @@
+/* ── Reset & base ─────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f0f13;
+  --surface: #1a1a24;
+  --border: #2e2e40;
+  --text: #e8e8f0;
+  --text-muted: #888899;
+  --accent: #7c6af7;
+
+  --c-exact:     #ff2244;
+  --c-scorching: #ff5500;
+  --c-hot:       #ff8800;
+  --c-warm:      #ffcc00;
+  --c-lukewarm:  #88cc22;
+  --c-cold:      #2288ee;
+  --c-frigid:    #5599cc;
+  --c-error:     #cc4455;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Header ───────────────────────────────────────────────── */
+header {
+  width: 100%;
+  text-align: center;
+  padding: 2rem 1rem 1rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+
+header h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+
+header p {
+  color: var(--text-muted);
+  margin-top: 0.3rem;
+  font-size: 0.95rem;
+}
+
+/* ── Main container ───────────────────────────────────────── */
+main {
+  width: 100%;
+  max-width: 640px;
+  padding: 0 1rem 4rem;
+}
+
+/* ── Input form ───────────────────────────────────────────── */
+#guess-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+#word-input {
+  flex: 1;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+#word-input:focus {
+  border-color: var(--accent);
+}
+
+#guess-form button {
+  padding: 0.75rem 1.5rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+
+#guess-form button:hover { opacity: 0.85; }
+#guess-form button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ── Feedback ─────────────────────────────────────────────── */
+#feedback {
+  min-height: 1.6rem;
+  font-size: 0.9rem;
+  margin-bottom: 1.2rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  transition: opacity 0.3s;
+}
+
+#feedback.error   { background: rgba(204,68,85,0.15); color: var(--c-error); }
+#feedback.success { background: rgba(255,34,68,0.15); color: var(--c-exact); font-weight: 700; }
+#feedback.info    { background: rgba(124,106,247,0.12); color: var(--accent); }
+#feedback:empty   { background: transparent; }
+
+/* ── History table ────────────────────────────────────────── */
+#history {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+#history thead th {
+  text-align: left;
+  padding: 0.4rem 0.6rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border);
+}
+
+#history thead th:last-child { text-align: right; }
+
+#history tbody tr {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+
+#history tbody td {
+  padding: 0.55rem 0.6rem;
+  position: relative;
+  z-index: 1;
+}
+
+#history tbody td:first-child { color: var(--text-muted); width: 2.5rem; }
+#history tbody td:nth-child(2) { font-weight: 600; }
+#history tbody td:last-child   { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+/* ── Thermometer bar (background fill via ::before) ───────── */
+#history tbody tr::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: var(--bar-pct, 0%);
+  border-radius: 4px;
+  opacity: 0.18;
+  z-index: 0;
+}
+
+/* Tier colors — applied to both text accent and bar */
+tr.tier-exact     { --tier-color: var(--c-exact);     }
+tr.tier-scorching { --tier-color: var(--c-scorching);  }
+tr.tier-hot       { --tier-color: var(--c-hot);        }
+tr.tier-warm      { --tier-color: var(--c-warm);       }
+tr.tier-lukewarm  { --tier-color: var(--c-lukewarm);   }
+tr.tier-cold      { --tier-color: var(--c-cold);       }
+tr.tier-frigid    { --tier-color: var(--c-frigid);     }
+
+tr[class*="tier-"]::before     { background: var(--tier-color); }
+tr[class*="tier-"] td:last-child { color: var(--tier-color); }
+
+/* ── No-target notice ─────────────────────────────────────── */
+#no-target-notice {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 2rem 0;
+  font-style: italic;
+}
+
+/* ── Admin link ───────────────────────────────────────────── */
+footer {
+  margin-top: auto;
+  padding: 1.5rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+footer a { color: var(--text-muted); text-decoration: none; }
+footer a:hover { color: var(--text); }
+
+/* ── Admin page ───────────────────────────────────────────── */
+.admin-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 420px;
+  width: 100%;
+  margin: 4rem auto 0;
+}
+
+.admin-card h2 {
+  font-size: 1.3rem;
+  margin-bottom: 1.2rem;
+  color: var(--accent);
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.admin-field label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.admin-field input {
+  padding: 0.65rem 0.9rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.admin-field input:focus { border-color: var(--accent); }
+
+.admin-card button {
+  width: 100%;
+  padding: 0.75rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s;
+  margin-top: 0.5rem;
+}
+
+.admin-card button:hover   { opacity: 0.85; }
+.admin-card button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+#admin-msg {
+  margin-top: 1rem;
+  min-height: 1.5rem;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 6px;
+}
+
+#admin-msg.error   { background: rgba(204,68,85,0.15);  color: var(--c-error); }
+#admin-msg.success { background: rgba(136,204,34,0.12); color: var(--c-lukewarm); }
+
+#current-word-display {
+  margin-top: 1.2rem;
+  padding: 0.8rem;
+  background: rgba(124,106,247,0.08);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+#current-word-display strong { color: var(--text); }

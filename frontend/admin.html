@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Administration — Sémantique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Sémantique</h1>
+  <p>Administration</p>
+</header>
+
+<main style="display:flex; justify-content:center;">
+
+  <!-- Section login -->
+  <div id="login-section" class="admin-card">
+    <h2>Connexion</h2>
+    <form id="login-form">
+      <div class="admin-field">
+        <label for="password-input">Mot de passe</label>
+        <input id="password-input" type="password" autocomplete="current-password" autofocus>
+      </div>
+      <button type="submit" id="login-btn">Se connecter</button>
+    </form>
+    <div id="admin-msg"></div>
+  </div>
+
+  <!-- Section set-word (masquée avant login) -->
+  <div id="word-section" class="admin-card" style="display:none;">
+    <h2>Définir le mot du jour</h2>
+    <form id="word-form">
+      <div class="admin-field">
+        <label for="target-input">Nouveau mot cible</label>
+        <input id="target-input" type="text" autocomplete="off" spellcheck="false">
+      </div>
+      <button type="submit" id="word-btn">Définir le mot</button>
+    </form>
+    <div id="admin-msg2"></div>
+    <div id="current-word-display" style="display:none;"></div>
+    <p style="margin-top:1.5rem; font-size:0.85rem; text-align:center;">
+      <a href="/" style="color:var(--text-muted);">← Retour au jeu</a>
+      &nbsp;·&nbsp;
+      <a href="#" id="logout-link" style="color:var(--text-muted);">Déconnexion</a>
+    </p>
+  </div>
+
+</main>
+
+<script>
+  const TOKEN_KEY = 'semantique_admin_token';
+
+  const loginSection = document.getElementById('login-section');
+  const wordSection  = document.getElementById('word-section');
+  const loginForm    = document.getElementById('login-form');
+  const wordForm     = document.getElementById('word-form');
+  const adminMsg     = document.getElementById('admin-msg');
+  const adminMsg2    = document.getElementById('admin-msg2');
+  const currentWordDisplay = document.getElementById('current-word-display');
+  const logoutLink   = document.getElementById('logout-link');
+
+  function getToken() { return sessionStorage.getItem(TOKEN_KEY); }
+
+  function showMsg(el, msg, type) {
+    el.textContent = msg;
+    el.className = type;
+  }
+
+  function showWordSection() {
+    loginSection.style.display = 'none';
+    wordSection.style.display  = 'block';
+    document.getElementById('target-input').focus();
+    loadCurrentWord();
+  }
+
+  async function loadCurrentWord() {
+    try {
+      const res = await fetch('/api/admin/current-word', {
+        headers: { Authorization: `Bearer ${getToken()}` },
+      });
+      const data = await res.json();
+      if (data.word) {
+        currentWordDisplay.style.display = 'block';
+        currentWordDisplay.innerHTML = `Mot actuel : <strong>${escapeHtml(data.word)}</strong>`;
+      } else {
+        currentWordDisplay.style.display = 'block';
+        currentWordDisplay.textContent = 'Aucun mot défini.';
+      }
+    } catch { /* ignore */ }
+  }
+
+  // Auto-connect if token already in session
+  if (getToken()) showWordSection();
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const password = document.getElementById('password-input').value;
+    showMsg(adminMsg, '', '');
+    try {
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password }),
+      });
+      const data = await res.json();
+      if (res.ok && data.token) {
+        sessionStorage.setItem(TOKEN_KEY, data.token);
+        showWordSection();
+      } else {
+        showMsg(adminMsg, 'Mot de passe incorrect.', 'error');
+      }
+    } catch {
+      showMsg(adminMsg, 'Erreur de connexion.', 'error');
+    }
+  });
+
+  wordForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const word = document.getElementById('target-input').value.trim().toLowerCase();
+    if (!word) return;
+    showMsg(adminMsg2, '', '');
+    try {
+      const res = await fetch('/api/admin/set-word', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`,
+        },
+        body: JSON.stringify({ word }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        showMsg(adminMsg2, `Mot "${escapeHtml(word)}" défini avec succès !`, 'success');
+        currentWordDisplay.style.display = 'block';
+        currentWordDisplay.innerHTML = `Mot actuel : <strong>${escapeHtml(word)}</strong>`;
+        document.getElementById('target-input').value = '';
+      } else if (res.status === 404) {
+        showMsg(adminMsg2, `"${escapeHtml(word)}" n'est pas dans le vocabulaire.`, 'error');
+      } else if (res.status === 401) {
+        showMsg(adminMsg2, 'Session expirée. Reconnectez-vous.', 'error');
+        logout();
+      } else {
+        showMsg(adminMsg2, 'Erreur inattendue.', 'error');
+      }
+    } catch {
+      showMsg(adminMsg2, 'Erreur de connexion.', 'error');
+    }
+  });
+
+  logoutLink.addEventListener('click', (e) => { e.preventDefault(); logout(); });
+
+  function logout() {
+    sessionStorage.removeItem(TOKEN_KEY);
+    wordSection.style.display  = 'none';
+    loginSection.style.display = 'block';
+    document.getElementById('password-input').value = '';
+    document.getElementById('password-input').focus();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+</script>
+</body>
+</html>

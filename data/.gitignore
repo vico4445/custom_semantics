@@ -1,0 +1,10 @@
+# Ignorer les fichiers volumineux générés
+embeddings.npy
+vocab.json
+*.vec
+*.vec.gz
+*.bin
+*.bin.gz
+
+# Mais garder ce .gitignore
+!.gitignore

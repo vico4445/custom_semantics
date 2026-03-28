@@ -1,0 +1,25 @@
+# Environnement Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Variables d'environnement
+.env
+
+# Données volumineuses
+data/embeddings.npy
+data/vocab.json
+data/*.vec
+data/*.vec.gz
+data/*.bin
+data/*.bin.gz
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store

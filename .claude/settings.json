@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "Bash(git config:*)",
+      "Bash(git -C /home/victor/custom_semantics log --oneline -5)",
+      "Bash(pip3 list:*)",
+      "Bash(.venv/bin/pip install:*)"
+    ]
+  }
+}

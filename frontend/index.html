@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sémantique</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Sémantique</h1>
+  <p>Trouvez le mot mystère en vous aidant de la proximité sémantique</p>
+</header>
+
+<main>
+  <form id="guess-form">
+    <input
+      id="word-input"
+      type="text"
+      placeholder="Entrez un mot…"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+      autofocus
+    >
+    <button type="submit" id="submit-btn">Deviner</button>
+  </form>
+
+  <div id="feedback" role="alert" aria-live="polite"></div>
+
+  <div id="no-target-notice" style="display:none">
+    Aucun mot cible n'est défini pour le moment. Revenez plus tard !
+  </div>
+
+  <table id="history" style="display:none">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Mot</th>
+        <th>Proximité</th>
+        <th>Score</th>
+      </tr>
+    </thead>
+    <tbody id="history-body"></tbody>
+  </table>
+</main>
+
+<footer>
+  <a href="admin.html">Administration</a>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
